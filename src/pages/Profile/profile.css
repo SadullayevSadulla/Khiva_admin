@@ -68,12 +68,6 @@
   transition: opacity 0.18s ease, background 0.18s ease;
 }
 
-.pf-avatar-wrap:hover .pf-avatar-actions,
-.pf-avatar-wrap:focus-within .pf-avatar-actions {
-  opacity: 1;
-  pointer-events: auto;
-  background: rgba(15, 35, 38, 0.2);
-}
 
 .pf-avatar-action {
   display: inline-flex;

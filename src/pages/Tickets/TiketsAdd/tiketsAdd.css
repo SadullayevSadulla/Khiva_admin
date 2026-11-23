@@ -14,19 +14,6 @@
 
 .tkt-form .input-group select { cursor: pointer; }
 
-.tkt-form .input-group input:focus,
-.tkt-form .input-group select:focus,
-.tkt-form .input-group input:focus-visible,
-.tkt-form .input-group select:focus-visible {
-  border-color: var(--line);
-  box-shadow: none;
-  outline: none;
-}
-
-.tkt-form .editor-box:focus-within {
-  border-color: var(--line);
-  box-shadow: none;
-}
 
 
 .tkt-form .input-group input[type="number"]::placeholder {

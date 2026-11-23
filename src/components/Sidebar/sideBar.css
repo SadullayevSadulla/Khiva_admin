@@ -194,7 +194,7 @@
 }
 
 .logout-btn:hover {
-  background: rgba(232, 225, 209, 0.08);
+  background: rgba(232, 225, 209, 0.08) ;
   border-color: rgba(232, 225, 209, 0.5);
 }
 

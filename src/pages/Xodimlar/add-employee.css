@@ -87,11 +87,6 @@
   opacity: 0.7;
 }
 
-.add-employee-page .input-group input:focus {
-  border-color: var(--teal);
-  box-shadow: 0 0 0 3px var(--teal-soft);
-}
-
 .label-with-langs {
   display: flex;
   align-items: center;
@@ -99,7 +94,6 @@
   gap: 8px;
 }
 
-/* UZ / RU / EN almashtirgich */
 .lang-switcher {
   display: inline-flex;
   gap: 2px;
@@ -130,7 +124,6 @@
   color: #fff;
 }
 
-/* Matn muharriri (TextEditor) o'rovchisi */
 .editor-box {
   overflow: hidden;
   background: var(--surface);
@@ -138,10 +131,6 @@
   border-radius: 10px;
 }
 
-.editor-box:focus-within {
-  border-color: var(--teal);
-  box-shadow: 0 0 0 3px var(--teal-soft);
-}
 
 .file-upload-box {
   display: flex;

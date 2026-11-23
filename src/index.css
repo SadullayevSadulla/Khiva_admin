@@ -61,12 +61,6 @@ h1,h2,h3 {
   font-family: Marcellus, Georgia, "Times New Roman", serif;
   font-weight: 400;
 }
-
-:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 2px;
-}
-
 .admin-shell {
   display: flex;
   min-height: 100vh;
