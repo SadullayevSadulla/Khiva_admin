@@ -5,6 +5,7 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { message } from "antd";
 import TextEditor from "../../components/TextEditor";
 import api, { fileUrl } from "../../api";
+import { getApiError as getErrorText } from "../../utils/apiError";
 
 import '../Xodimlar/add-employee.css';
 import Loader from "../../components/Loader/loader";
@@ -14,7 +15,7 @@ const LANGS = ["en", "ru", "uz"];
 const mapNews = (item) => {
   const pick = (field) => {
     const sources = field === "content"
-      ? [item?.content, item?.description, item?.body, item?.text]
+      ? [item?.description, item?.content, item?.body, item?.text]
       : [item?.[field]];
 
     return LANGS.reduce((acc, lang) => {
@@ -38,22 +39,6 @@ const mapNews = (item) => {
   };
 };
 
-const getErrorText = (err) => {
-  const res = err.response;
-  if (!res) {
-    return "Serverga ulanib bo'lmadi (tarmoq yoki CORS xatosi).";
-  }
-  const data = res.data;
-  const raw = data?.message ?? data?.error ?? data?.errors ?? data;
-  let text = "";
-  if (typeof raw === "string") text = raw;
-  else if (Array.isArray(raw)) {
-    text = raw.map((x) => (typeof x === "string" ? x : x?.message || JSON.stringify(x))).join("; ");
-  } else if (raw && typeof raw === "object") {
-    text = Object.values(raw).flat().map((x) => (typeof x === "string" ? x : JSON.stringify(x))).join("; ");
-  }
-  return `${res.status}: ${text || "Xatolik yuz berdi!"}`;
-};
 
 export default function NewsAdd() {
   const navigate = useNavigate();
@@ -190,6 +175,13 @@ export default function NewsAdd() {
       message.error(`Yangilik sarlavhasini kiriting: ${noTitle.join(", ").toUpperCase()}`);
       return;
     }
+    const stripHtml = (html = "") => html.replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").trim();
+    const noText = ["uz", "ru", "en"].filter((l) => !stripHtml(values.content?.[l] || ""));
+    if (noText.length) {
+      message.error(`Maqola matnini (tavsif) kiriting: ${noText.join(", ").toUpperCase()}`);
+      return;
+    }
+
     if (!imgUrl) {
       message.error("Iltimos, yangilik rasmini yuklang!");
       return;
@@ -197,7 +189,7 @@ export default function NewsAdd() {
 
     const payload = {
       title: values.title,
-      content: values.content,
+      description: values.content,
       images: [
         {
           url: imgUrl,

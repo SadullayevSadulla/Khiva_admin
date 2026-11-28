@@ -68,6 +68,21 @@
   transition: opacity 0.18s ease, background 0.18s ease;
 }
 
+.pf-avatar-wrap:hover .pf-avatar-actions,
+.pf-avatar-wrap:focus-within .pf-avatar-actions {
+  opacity: 1;
+  pointer-events: auto;
+  background: rgba(0, 0, 0, 0.55);
+}
+
+
+@media (hover: none) {
+  .pf-avatar-actions {
+    opacity: 1;
+    pointer-events: auto;
+    background: rgba(0, 0, 0, 0.35);
+  }
+}
 
 .pf-avatar-action {
   display: inline-flex;
@@ -211,4 +226,24 @@
   font-size: 15.5px;
   font-weight: 600;
   word-break: break-all;
+}
+
+@media (max-width: 560px) {
+  .pf-card {
+    padding: 18px;
+  }
+
+  .pf-head {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .pf-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pf-name {
+    font-size: 22px;
+  }
 }

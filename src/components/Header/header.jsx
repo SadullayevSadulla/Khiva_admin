@@ -51,7 +51,7 @@ export default function Header({ theme, onToggleTheme, onMenu }) {
 
       <div className="header-right">
         <button className="icon-btn" onClick={onToggleTheme} aria-label={label} title={label}>
-          {isDark ? <Sun size={20} /> : <Moon size={20} fill='#000'/>}
+          {isDark ? <Sun size={20} /> : <Moon size={20} />}
         </button>
       </div>
     </header>

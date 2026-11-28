@@ -257,6 +257,7 @@
   line-height: 1.3;
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -267,6 +268,7 @@
   color: var(--muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -339,4 +341,51 @@
   .stat-wide {
     grid-column: span 6;
   }
+}
+
+.stat-hero,
+.stat,
+.stat-hero-main,
+.stat-hero-label,
+.stat-hero-value,
+.stat-hero-note,
+.stat-hero-sub,
+.stat-hero-sub svg,
+.stat-hero-sub b,
+.stat-mark,
+.stat-icon,
+.stat-value,
+.stat-label {
+  color: var(--text);
+}
+
+.stat-hero-mark,
+.stat-mark,
+.stat-icon,
+.stat-hero-sub svg {
+  color: var(--text);
+}
+
+[data-theme="light"] .dash-error {
+  color: #000;
+}
+
+[data-theme="light"] .stat-hero-mark,
+[data-theme="light"] .stat-mark,
+[data-theme="light"] .stat-icon,
+[data-theme="light"] .stat-hero-sub svg {
+  color: #000;
+}
+
+[data-theme="light"] .stat-hero,
+[data-theme="light"] .stat,
+[data-theme="light"] .stat-hero-main,
+[data-theme="light"] .stat-hero-label,
+[data-theme="light"] .stat-hero-value,
+[data-theme="light"] .stat-hero-note,
+[data-theme="light"] .stat-hero-sub,
+[data-theme="light"] .stat-hero-sub b,
+[data-theme="light"] .stat-value,
+[data-theme="light"] .stat-label {
+  color: #000;
 }
