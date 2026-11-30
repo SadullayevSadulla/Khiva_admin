@@ -232,8 +232,14 @@ function NameCard({ profile, onChanged }) {
   const [lastName, setLastName] = useState(initial.lastName);
   const [saving, setSaving] = useState(false);
 
+  const isChanged =
+    firstName.trim() !== (initial.firstName || "").trim() ||
+    lastName.trim() !== (initial.lastName || "").trim();
+  const canSave = isChanged && firstName.trim() !== "" && !saving;
+
   const handleSubmit = async (event) => {
     event.preventDefault();
+    if (!isChanged) return;
     if (!firstName.trim()) {
       message.error("Iltimos, ismingizni kiriting!");
       return;
@@ -266,7 +272,7 @@ function NameCard({ profile, onChanged }) {
           </label>
         </div>
         <div className="pf-footer">
-          <button type="submit" className="btn btn-primary" disabled={saving}>
+          <button type="submit" className="btn btn-primary" disabled={!canSave}>
             {saving ? "Saqlanmoqda..." : "Saqlash"}
           </button>
         </div>
@@ -274,9 +280,8 @@ function NameCard({ profile, onChanged }) {
     </section>
   );
 }
-
 function EmailCard({ profile, onChanged }) {
-  const [step, setStep] = useState(0); // 0: ko'rinish, 1: yangi email, 2: kod
+  const [step, setStep] = useState(0); 
   const [newEmail, setNewEmail] = useState("");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -426,7 +431,7 @@ function PasswordCard() {
       <form className="pf-form" onSubmit={handleSubmit}>
         <label className="pf-field">
           Hozirgi parol
-          <input type="password" value={form.current} onChange={setField("current")} autoComplete="current-password" required />
+          <input type="password" value={form.current} placeholder="Parolni kiriting" onChange={setField("current")} autoComplete="current-password" required />
         </label>
         <div className="pf-grid">
           <label className="pf-field">
@@ -449,6 +454,7 @@ function PasswordCard() {
               onChange={setField("repeat")}
               minLength={6}
               autoComplete="new-password"
+              placeholder="Yangi parolni takrorlang"
               required
             />
           </label>
