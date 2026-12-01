@@ -1,0 +1,45 @@
+.rte-content {
+  min-height: 180px;
+  padding: 14px;
+  color: var(--text);
+  line-height: 1.6;
+  outline: none;
+  overflow-wrap: anywhere;
+}
+
+.rte-content ul {
+  margin: 0.4em 0;
+  padding-left: 1.7em;
+  list-style: disc outside;
+}
+
+.rte-content ol {
+  margin: 0.4em 0;
+  padding-left: 1.7em;
+  list-style: decimal outside;
+}
+
+.rte-content li {
+  margin: 0.15em 0;
+}
+
+.rte-content li::marker {
+  color: var(--teal);
+}
+
+.rte-content blockquote {
+  margin: 0.6em 0;
+  padding: 0.35em 0 0.35em 14px;
+  color: var(--muted);
+  font-style: italic;
+  border-left: 3px solid white;
+}
+
+.rte-content p {
+  margin: 0 0 0.5em;
+}
+
+.rte-content a {
+  color: var(--teal);
+  text-decoration: underline;
+}

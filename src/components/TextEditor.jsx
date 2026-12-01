@@ -4,6 +4,7 @@ import {
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
   List, ListOrdered, Quote,
 } from "lucide-react";
+import "./TextEditor.css";
 
 const GROUPS = [
   [
@@ -84,7 +85,7 @@ export default function TextEditor({ value = "", onChange }) {
         contentEditable
         suppressContentEditableWarning
         onInput={() => onChange?.(ref.current.innerHTML)}
-        style={{ minHeight: 180, padding: 14, outline: "none", color: "var(--text)", lineHeight: 1.6 }}
+        className="rte-content"
       />
     </div>
   );
