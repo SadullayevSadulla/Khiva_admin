@@ -1,19 +1,24 @@
 import api from "../../api";
 
-const LIST_KEYS = ["data", "contacts", "messages", "items", "rows", "results", "list", "docs", "content"];
+const LIST_KEYS = ["data", "users", "customers", "accounts", "members", "contacts", "messages", "items", "rows", "records", "results", "result", "list", "docs", "content"];
 
 export const extractList = (body, depth = 0) => {
   if (Array.isArray(body)) return body;
-  if (!body || typeof body !== "object" || depth > 2) return null;
+  if (!body || typeof body !== "object" || depth > 4) return null;
+
   for (const key of LIST_KEYS) {
     if (key in body) {
       const found = extractList(body[key], depth + 1);
       if (found) return found;
     }
   }
+
   for (const value of Object.values(body)) {
     if (Array.isArray(value)) return value;
+    const found = extractList(value, depth + 1);
+    if (found) return found;
   }
+
   return null;
 };
 

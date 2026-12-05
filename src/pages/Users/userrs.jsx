@@ -6,11 +6,13 @@ import "./users.css";
 
 const SENSITIVE = /pass|token|secret|hash|salt/i;
 
-const LIST_KEYS = ["data", "users", "items", "rows", "results", "list", "docs", "content"];
+const LIST_KEYS = ["data", "users", "customers", "accounts", "members", "items", "rows", "records", "results", "result", "list", "docs", "content"];
+
+const getUserId = (u) => u?.id ?? u?._id ?? u?.userId ?? u?.user_id ?? u?.uuid;
 
 const extractList = (body, depth = 0) => {
   if (Array.isArray(body)) return body;
-  if (!body || typeof body !== "object" || depth > 2) return null;
+  if (!body || typeof body !== "object" || depth > 3) return null;
   for (const key of LIST_KEYS) {
     if (key in body) {
       const found = extractList(body[key], depth + 1);
@@ -133,21 +135,33 @@ export default function Users() {
       }
 
       const serverTotal = extractTotal(res.data);
+      const all = [...list];
 
-      if (serverTotal && list.length < serverTotal) {
-        const all = [...list];
-        const firstId = list[0]?.id;
-        for (let page = 2; all.length < serverTotal && page <= 50; page += 1) {
+      for (let page = 2; page <= 50; page += 1) {
+        if (serverTotal && all.length >= serverTotal) break;
+
+        try {
           const r = await api.get(`/api/admin/user?page=${page}`);
           const chunk = extractList(r.data) || [];
-          if (chunk.length === 0 || chunk[0]?.id === firstId) break;
-          all.push(...chunk);
+          if (chunk.length === 0) break;
+
+          const existingIds = new Set(all.map(getUserId).filter(Boolean));
+          const newChunk = chunk.filter((user) => {
+            const id = getUserId(user);
+            return id ? !existingIds.has(id) : true;
+          });
+
+          if (newChunk.length === 0) break;
+          all.push(...newChunk);
+        } catch (err) {
+          if (err.response?.status === 404) break;
+          throw err;
         }
-        list = all;
       }
 
+      list = all;
       setUsers(list);
-      setTotal(serverTotal);
+      setTotal(serverTotal || list.length);
     } catch (err) {
       console.error("Foydalanuvchilar:", err.response?.status, err.response?.data);
       setNote("Foydalanuvchilarni yuklab bo'lmadi: " + getErrorText(err));
@@ -165,8 +179,11 @@ export default function Users() {
     setSelected(user);
     setDetail(user);
     setDetailLoading(true);
+    const userId = getUserId(user);
     try {
-      const res = await api.get(`/api/admin/user/${user.id}`);
+      const res = await userId
+        ? api.get(`/api/admin/user/${userId}`)
+        : Promise.resolve({ data: user });
       const data = res.data?.data || res.data;
       if (data && typeof data === "object" && !Array.isArray(data)) {
         setDetail({ ...user, ...data });
@@ -236,10 +253,10 @@ export default function Users() {
         <Table
           dataSource={users}
           columns={columns}
-          rowKey="id"
+          rowKey={(user) => getUserId(user) ?? JSON.stringify(user)}
           loading={loading}
           scroll={{ x: 640 }}
-          pagination={{ pageSize: 10, position: ["bottomRight"], hideOnSinglePage: true }}
+          pagination={{ pageSize: 15, position: ["bottomRight"], hideOnSinglePage: true }}
           locale={{ emptyText: "Hozircha foydalanuvchilar yo'q" }}
         />
       </div>

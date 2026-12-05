@@ -15,8 +15,7 @@ api.interceptors.request.use((config) => {
     return Promise.reject(error);
 });
 
-// Server qaytargan rasm yo'lini to'liq manzilga aylantiradi
-export const API_URL = import.meta.env.VITE_API_URL || 'https://api.atr.uz';
+export const API_URL = import.meta.env.VITE_API_URL || 'https://api.avazbekdev.uz';
 
 export const fileUrl = (path) => {
     if (!path || path === 'string') return '';
