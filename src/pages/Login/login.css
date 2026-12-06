@@ -100,8 +100,6 @@
   padding: 11px 14px;
   font-size: 13.5px;
   color: var(--danger);
-  background: color-mix(in srgb, var(--danger) 8%, transparent);
-  border-left: 3px solid var(--danger);
   border-radius: 6px;
 }
 
