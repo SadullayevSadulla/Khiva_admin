@@ -1,20 +1,22 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff } from 'lucide-react';
 import api from '../../api';
+import { getApiError } from '../../utils/apiError';
+import { hasAdminRole } from '../../utils/auth';
 import './login.css';
 
 export default function Login() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const [formData, setFormData] = useState({
     email: '',
     password: '',
   });
-  const [error, setError] = useState('');
+  const [error, setError] = useState(location.state?.authError || '');
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const navigate = useNavigate();
 
-  // Inputlar o'zgarganda avtomatik yangilab turish uchun
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({
@@ -27,11 +29,11 @@ export default function Login() {
     e.preventDefault();
     setError('');
     setLoading(true);
+    localStorage.removeItem('token');
 
     try {
-      // Axios orqali so'rov yuborish
       const response = await api.post('/api/admin/login', {
-        email: formData.email.trim().toLowerCase(),
+        email: formData.email.trim(),
         password: formData.password,
       });
 
@@ -42,23 +44,28 @@ export default function Login() {
 
       if (token) {
         localStorage.setItem('token', token);
-        navigate('/dashboard', { replace: true });
+        const profileResponse = await api.get('/api/profile', {
+          params: { _authCheck: Date.now() },
+        });
+
+        if (!hasAdminRole(profileResponse.data)) {
+          localStorage.removeItem('token');
+          setError('Bunday hisob mavjud emas');
+          return;
+        }
+
+        navigate('/dashboard', { replace: false });
       } else {
         setError('Serverdan token kelmadi.');
       }
     } catch (err) {
       console.error('Xatolik tafsiloti:', err);
+      localStorage.removeItem('token');
 
       if (!err.response) {
         setError('Serverga ulanib bo‘lmadi (tarmoq yoki CORS xatosi).');
-      } else if (err.response.status === 404) {
-        setError('Manzil topilmadi (404). API manzilini tekshiring.');
-      } else if (err.response.status === 403) {
-        setError(err.response.data?.error || 'Akkaunt tasdiqlanmagan yoki ruxsat yo‘q.');
-      } else if (err.response.status >= 500) {
-        setError('Serverda xatolik (' + err.response.status + ').');
       } else {
-        setError(err.response.data?.error || err.response.data?.message || 'Email yoki parol xato!');
+        setError(getApiError(err, 'Email yoki parol xato!'));
       }
     } finally {
       setLoading(false);
@@ -124,8 +131,8 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" className="lg-btn" disabled={loading}>
-            {loading ? 'Tekshirilmoqda...' : 'Kirish'}
+          <button type="submit" className="lg-btn">
+            Kirish
           </button>
         </form>
       </main>
