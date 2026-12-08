@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Plus, RefreshCw, Trash2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { message } from "antd";
+import { message, Pagination } from "antd";
 import lightGallery from 'lightgallery';
 import lgZoom from 'lightgallery/plugins/zoom';
 import lgThumbnail from 'lightgallery/plugins/thumbnail';
@@ -27,6 +27,9 @@ export default function Gallery() {
   const [confirm, setConfirm] = useState(false);
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [busyId, setBusyId] = useState(null);
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(6);
 
   const fetchGallery = async () => {
     setLoading(true);
@@ -94,6 +97,12 @@ export default function Gallery() {
     }
   };
 
+  const handlePageChange = (page) => {
+    setCurrentPage(page);
+  };
+
+  const paginatedItems = items.slice((currentPage -1) * pageSize, currentPage * pageSize);
+
   if (loading) return <Loader />;
 
   if (error) return <p className="gallery-error">{error}</p>;
@@ -118,7 +127,7 @@ export default function Gallery() {
         </div>
       ) : (
         <div className="gallery-grid" ref={gridRef}>
-          {items.map((item) => {
+          {paginatedItems.map((item) => {
             const src = fileUrl(getImageUrl(item));
             return (
               <article key={item.id} className="gallery-card">
@@ -152,6 +161,17 @@ export default function Gallery() {
           })}
         </div>
       )}
+
+      <div className="pagination-container">
+        <Pagination
+          current={currentPage}
+          pageSize={pageSize}
+          total={items.length}
+          onChange={handlePageChange}
+          showSizeChanger={false}
+          className="gallery-pagination"
+        />
+      </div>
 
       {confirm && (
         <div className="modal-overlay" onClick={() => setConfirm(false)}>

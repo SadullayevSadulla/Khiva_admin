@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from "react";
 import { Plus, SquarePen, Trash2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { message } from "antd";
+import { message, Pagination } from "antd";
 import api, { fileUrl } from "../../api";
 
 import './elonlar.css';
 import Loader from "../../components/Loader/loader";
 
-// HTML teglarni olib tashlab, oddiy matn qaytaradi
 const stripHtml = (html = "") => html.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
 
 export default function Elonlar() {
@@ -123,6 +122,27 @@ export default function Elonlar() {
           })}
         </div>
       )}
+
+      <div className="pagination-wrapper">
+        <Pagination
+          current={currentPage}
+          pageSize={5}
+          total={totalItems}
+          onChange={(page) => {
+            navigate(`/elonlar?page=${page}`);
+          }}
+          showSizeChanger={false}
+          locale={{
+            items_per_page: "sahifa",
+            jump_to: "O'tish",
+            jump_to_confirm: "tasdiqlash",
+            prev_page: "Oldingi",
+            next_page: "Keyingi",
+            first_page: "Birinchi",
+            last_page: "Oxirgi",
+          }}
+        />
+      </div>
 
       {confirm && (
         <div className="modal-overlay" onClick={() => setConfirm(false)}>

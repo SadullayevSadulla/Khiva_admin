@@ -228,6 +228,53 @@ h1,h2,h3 {
   padding: 0 16px;
 }
 
+.pagination-wrapper,
+.pagination-wrap,
+.pagination-container,
+.tkt-pagination {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+@media (max-width: 640px) {
+  .pagination-wrapper,
+  .pagination-wrap,
+  .pagination-container,
+  .tkt-pagination {
+    justify-content: center;
+  }
+}
+
+.ant-pagination {
+  color: var(--text);
+}
+
+.ant-pagination .ant-pagination-item,
+.ant-pagination .ant-pagination-prev,
+.ant-pagination .ant-pagination-next,
+.ant-pagination .ant-pagination-jump-prev,
+.ant-pagination .ant-pagination-jump-next {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.ant-pagination .ant-pagination-item a,
+.ant-pagination .ant-pagination-prev button,
+.ant-pagination .ant-pagination-next button,
+.ant-pagination .ant-pagination-item-link {
+  color: var(--text);
+}
+
+.ant-pagination .ant-pagination-item-active {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.ant-pagination .ant-pagination-item-active a {
+  color: var(--on-accent);
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

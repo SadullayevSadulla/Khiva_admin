@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Plus, SquarePen, Trash2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { message } from "antd";
+import { message, Pagination } from "antd";
 import api, { fileUrl } from "../../api";
 
 import './collaction.css';
@@ -9,7 +9,7 @@ import Loader from "../../components/Loader/loader";
 
 export default function Collaction() {
   const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const currentPage = Number(searchParams.get("page")) || 1;
 
   const [collections, setCollections] = useState([]);
@@ -54,6 +54,10 @@ export default function Collaction() {
     } finally {
       setDeleteLoading(false);
     }
+  };
+
+  const handlePageChange = (page) => {
+    setSearchParams({ page: String(page) });
   };
 
   if (loading) return <Loader />;
@@ -117,6 +121,22 @@ export default function Collaction() {
               </article>
             );
           })}
+        </div>
+      )}
+
+      {collections?.length > 0 && (
+        <div className="pagination-wrap">
+          <Pagination
+            current={currentPage}
+            total={totalItems}
+            pageSize={10}
+            showSizeChanger={false}
+            hideOnSinglePage={false}
+            onChange={(page) => {
+              setSearchParams({ page: String(page) });
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+          />
         </div>
       )}
 

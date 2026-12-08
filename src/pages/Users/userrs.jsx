@@ -256,7 +256,7 @@ export default function Users() {
           rowKey={(user) => getUserId(user) ?? JSON.stringify(user)}
           loading={loading}
           scroll={{ x: 640 }}
-          pagination={{ pageSize: 15, position: ["bottomRight"], hideOnSinglePage: true }}
+          pagination={{ pageSize: 5, position: ["bottomRight"], hideOnSinglePage: false, showSizeChanger: false, showTotal: (total) => `Jami: ${total}` }}
           locale={{ emptyText: "Hozircha foydalanuvchilar yo'q" }}
         />
       </div>

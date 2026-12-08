@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { message } from "antd";
+import { message, Pagination } from "antd";
 import { CheckCircle2, Ban, X, Ticket } from "lucide-react";
 import {
   fetchOrders,
@@ -115,6 +115,8 @@ export default function TiketsSeal() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [pendingStatus, setPendingStatus] = useState(null);
   const [updating, setUpdating] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize] = useState(6);
 
   const loadOrders = async () => {
     setLoading(true);
@@ -192,6 +194,8 @@ export default function TiketsSeal() {
   const current = detail || selected;
   const isFinal = current && FINAL_STATUSES.includes(norm(getOrderStatus(current)));
 
+  const paginatedOrders = visible.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
   return (
     <div>
       <div className="page-bar">
@@ -207,7 +211,7 @@ export default function TiketsSeal() {
         </div>
       ) : (
         <div className="seal-grid">
-          {visible.map((o) => {
+          {paginatedOrders.map((o) => {
             const phone = getBuyerPhone(o);
             const qty = getOrderQuantity(o);
             const amount = getOrderAmount(o);
@@ -284,6 +288,17 @@ export default function TiketsSeal() {
           })}
         </div>
       )}
+
+      <div className="pagination-container">
+        <Pagination
+          current={currentPage}
+          pageSize={pageSize}
+          total={visible.length}
+          onChange={(page) => setCurrentPage(page)}
+          showSizeChanger={false}
+          hideOnSinglePage={true}
+        />
+      </div>
 
       {selected && (
         <div className="modal-overlay" onMouseDown={closeOrder}>

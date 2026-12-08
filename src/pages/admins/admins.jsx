@@ -123,7 +123,7 @@ export default function Admins() {
           rowKey={(admin) => getAdminId(admin) || admin.email}
           loading={loading}
           scroll={{ x: 560 }}
-          pagination={{ pageSize: 10, position: ["bottomRight"], hideOnSinglePage: true }}
+          pagination={{ pageSize: 4, position: ["bottomRight"], hideOnSinglePage: false, showSizeChanger: false, showTotal: (total) => `Jami: ${total}` }}
           locale={{ emptyText: "Hozircha adminlar yo'q" }}
         />
       </div>

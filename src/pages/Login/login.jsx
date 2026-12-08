@@ -131,7 +131,7 @@ export default function Login() {
             </div>
           </div>
 
-          <button type="submit" className="lg-btn">
+          <button type="submit" className="lg-btn" disabled={loading}>
             Kirish
           </button>
         </form>

@@ -211,7 +211,7 @@ export default function Requests() {
           rowKey="id"
           loading={loading}
           scroll={{ x: 760 }}
-          pagination={{ pageSize: 10, position: ["bottomRight"], hideOnSinglePage: true }}
+          pagination={{ pageSize: 10, position: ["bottomRight"], hideOnSinglePage: false, showSizeChanger: false, showTotal: (total) => `Jami: ${total}` }}
           locale={{ emptyText: "Hozircha xabarlar yo'q" }}
           expandable={{
             showExpandColumn: false,

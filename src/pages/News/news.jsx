@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { Plus, SquarePen, Trash2 } from "lucide-react";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { message } from "antd";
+import { message, Pagination } from "antd";
 import api, { fileUrl } from "../../api";
 
 import './news.css';
@@ -157,6 +157,20 @@ export default function News() {
           })}
         </div>
       )}
+
+      <div className="pagination-wrapper">
+        <Pagination
+          current={currentPage}
+          pageSize={5}
+          total={totalItems}
+          onChange={(page) => {
+            navigate(`/news?page=${page}`);
+            window.scrollTo(0, 0);
+          }}
+          showSizeChanger={false}
+          hideOnSinglePage={false}
+        />
+      </div>
 
       {confirm && (
         <div className="modal-overlay" onClick={() => setConfirm(false)}>
