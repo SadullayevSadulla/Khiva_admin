@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { message } from 'antd';
 import { UploadOutlined, SaveOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { Trash2 } from 'lucide-react';
 import api, { fileUrl } from '../../api';
 import './add-employee.css';
 import Loader from '../../components/Loader/loader';
@@ -165,6 +166,28 @@ export default function EditEmployee() {
     }
   };
 
+  const handleImageRemove = async () => {
+    try {
+      setImgUploading(true);
+      const res = await api.delete('/api/admin/upload', {
+        data: { url: imageUrl },
+      });
+
+      if (res.data?.success) {
+        setImageUrl('');
+        setImagePreview('');
+        message.success("Rasm muvaffaqiyatli o'chirildi!");
+      } else {
+        message.error("Rasmni o'chirishda xato yuz berdi!");
+      }
+    } catch (err) {
+      console.error("Rasmni o'chirishda xatolik:", err);
+      message.error("Rasmni o'chirib bo'lmadi! Tarmoq yoki server xatosi.");
+    } finally {
+      setImgUploading(false);
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -297,6 +320,34 @@ export default function EditEmployee() {
                   <span style={{ color: imgUploading ? 'var(--teal)' : (imageUrl ? 'var(--ok)' : 'var(--danger)'), fontWeight: 500, fontSize: '14px' }}>
                     {imgUploading ? 'Yangi rasm serverga yuklanmoqda, kuting...' : (imageUrl ? 'Rasm yuklangan (Almashtirish uchun bosing)' : 'Yuklashda xato, rasmni qayta tanlang')}
                   </span>
+                  <button
+                    type="button"
+                    title="Rasmni o'chirish"
+                    aria-label="Rasmni o'chirish"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      handleImageRemove();
+                    }}
+                    disabled={imgUploading}
+                    style={{
+                      marginLeft: 'auto',
+                      height: 36,
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 7,
+                      padding: '0 12px',
+                      border: '1px solid var(--danger)',
+                      borderRadius: 8,
+                      background: 'var(--surface)',
+                      color: 'var(--danger)',
+                      cursor: imgUploading ? 'not-allowed' : 'pointer',
+                      fontWeight: 700,
+                    }}
+                  >
+                    <Trash2 size={16} /> O'chirish
+                  </button>
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
