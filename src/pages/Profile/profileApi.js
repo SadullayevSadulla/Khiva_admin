@@ -96,15 +96,6 @@ export const saveAvatarFallback = (profile, url) => {
   } catch {
   }
 };
-export const clearAvatarFallback = (profile) => {
-  try {
-    const key = fallbackKey(profile);
-    if (key) localStorage.removeItem(key);
-  } catch {
-    /* localStorage mavjud emas */
-  }
-};
-
 export const hasServerAvatar = (profile) => Boolean(findAvatar(profile || {}));
 
 export function extractAvatarFromResponse(response) {
@@ -237,10 +228,6 @@ export async function uploadAvatar(file) {
   }
   if (lastResponse) return lastResponse;
   throw lastError;
-}
-
-export function deleteAvatar() {
-  return api.delete('/api/profile/avatar');
 }
 
 export function changePassword({ current, next }) {

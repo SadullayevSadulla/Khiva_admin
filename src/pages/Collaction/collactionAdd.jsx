@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { UploadOutlined, SaveOutlined, ArrowLeftOutlined } from "@ant-design/icons";
-import { Trash2 } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { message } from "antd";
@@ -181,36 +180,6 @@ export default function CollactionAdd() {
     }
   };
 
-  const handleImageDelete = async () => {
-    if (!imgUrl) return;
-
-    try {
-      setImgUploading(true);
-      const res = await api.delete('/api/admin/upload', {
-        data: { url: imgUrl },
-      });
-
-      if (res.data?.success) {
-        setImgUrl("");
-        setImagePreview("");
-        message.success("Rasm o'chirildi!");
-      } else {
-        message.error("Rasmni o'chirishda xato yuz berdi!");
-      }
-    } catch (err) {
-      message.error("Tarmoq xatosi yuz berdi!");
-    } finally {
-      setImgUploading(false);
-    }
-  };
-
-  const handleRemoveImage = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setImagePreview("");
-    setImgUrl("");
-  };
-
   if (pageLoading) return <Loader />;
 
   return (
@@ -315,16 +284,6 @@ export default function CollactionAdd() {
                   <span style={{ color: imgUploading ? 'var(--teal)' : (imgUrl ? 'var(--ok)' : 'var(--danger)'), fontWeight: 500, fontSize: '14px' }}>
                     {imgUploading ? 'Rasm serverga yuklanmoqda...' : (imgUrl ? 'Rasm yuklangan (Almashtirish uchun bosing)' : 'Yuklashda xato, rasmni qayta tanlang')}
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleImageDelete}
-                    className="delete-image-btn"
-                    disabled={imgUploading}
-                    style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer' }}
-                    title="Rasmni o'chirish"
-                  >
-                    <Trash2 style={{ color: 'var(--danger)', fontSize: '18px' }} />
-                  </button>
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

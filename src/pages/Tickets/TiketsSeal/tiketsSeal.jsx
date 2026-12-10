@@ -3,7 +3,6 @@ import { message, Pagination } from "antd";
 import { CheckCircle2, Ban, X, Ticket } from "lucide-react";
 import {
   fetchOrders,
-  fetchOrder,
   updateOrderStatus,
   getErrorText,
   statusMeta,
@@ -112,7 +111,7 @@ export default function TiketsSeal() {
   const [note, setNote] = useState("");
   const [selected, setSelected] = useState(null);
   const [detail, setDetail] = useState(null);
-  const [detailLoading, setDetailLoading] = useState(false);
+  const [detailLoading] = useState(false);
   const [pendingStatus, setPendingStatus] = useState(null);
   const [updating, setUpdating] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -141,21 +140,6 @@ export default function TiketsSeal() {
   useEffect(() => {
     loadOrders();
   }, []);
-
-  const openOrder = async (record) => {
-    setSelected(record);
-    setDetail(null);
-    setPendingStatus(null);
-    setDetailLoading(true);
-    try {
-      const data = await fetchOrder(record.id);
-      if (data) setDetail({ ...record, ...data });
-    } catch (err) {
-      console.error("Buyurtma:", err.response?.status, err.response?.data);
-    } finally {
-      setDetailLoading(false);
-    }
-  };
 
   const closeOrder = () => {
     if (updating) return;
@@ -223,15 +207,6 @@ export default function TiketsSeal() {
               <article
                 key={o.id}
                 className={`seal-ticket seal-ticket--${tone}`}
-                role="button"
-                tabIndex={0}
-                onClick={() => openOrder(o)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" || e.key === " ") {
-                    e.preventDefault();
-                    openOrder(o);
-                  }
-                }}
               >
                 <div className="seal-stub">
                   <span>{getOrderCode(o)}</span>

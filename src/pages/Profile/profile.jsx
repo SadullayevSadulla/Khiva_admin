@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { message } from "antd";
-import { Camera, Eye, Trash2 } from "lucide-react";
+import { Camera, Eye } from "lucide-react";
 import lightGallery from "lightgallery";
 import lgZoom from "lightgallery/plugins/zoom";
 import lgThumbnail from "lightgallery/plugins/thumbnail";
@@ -13,7 +13,6 @@ import {
   fetchProfile,
   updateName,
   uploadAvatar,
-  deleteAvatar,
   changePassword,
   requestEmailChange,
   confirmEmailChange,
@@ -23,7 +22,6 @@ import {
   hasServerAvatar,
   extractAvatarFromResponse,
   saveAvatarFallback,
-  clearAvatarFallback,
   getRole,
   getErrorMessage,
   notifyProfileChanged,
@@ -32,7 +30,7 @@ import "./profile.css";
 
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
 
-function Avatar({ profile, size = 88, src, onImageError, busy, onUpload, onView, onDelete }) {
+function Avatar({ profile, size = 88, src, onImageError, busy, onUpload, onView }) {
   const initial = getProfileName(profile).charAt(0).toUpperCase();
   const hasAvatar = Boolean(src);
 
@@ -46,32 +44,26 @@ function Avatar({ profile, size = 88, src, onImageError, busy, onUpload, onView,
         )}
       </div>
       <div className="pf-avatar-actions">
-        {hasAvatar ? (
-          <>
-            <button type="button" className="pf-avatar-action" onClick={onView} aria-label="Rasmni ko'rish" title="Ko'rish">
-              <Eye size={18} />
-            </button>
-            <button type="button" className="pf-avatar-action pf-avatar-delete" onClick={onDelete} disabled={busy} aria-label="Rasmni o'chirish" title="O'chirish">
-              <Trash2 size={18} />
-            </button>
-          </>
-        ) : (
-          <label
-            className="pf-avatar-action pf-avatar-upload"
-            aria-label="Profil rasmni yuklash"
-            title="Rasm yuklash"
-            tabIndex={0}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" || event.key === " ") {
-                event.preventDefault();
-                event.currentTarget.querySelector("input")?.click();
-              }
-            }}
-          >
-            <input type="file" accept="image/png, image/jpeg, image/webp" hidden disabled={busy} onChange={onUpload} />
-            <Camera size={20} />
-          </label>
+        {hasAvatar && (
+          <button type="button" className="pf-avatar-action" onClick={onView} aria-label="Rasmni ko'rish" title="Ko'rish">
+            <Eye size={18} />
+          </button>
         )}
+        <label
+          className="pf-avatar-action pf-avatar-upload"
+          aria-label="Profil rasmni yuklash"
+          title="Rasm yuklash"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              event.currentTarget.querySelector("input")?.click();
+            }
+          }}
+        >
+          <input type="file" accept="image/png, image/jpeg, image/webp" hidden disabled={busy} onChange={onUpload} />
+          <Camera size={20} />
+        </label>
       </div>
     </div>
   );
@@ -79,7 +71,6 @@ function Avatar({ profile, size = 88, src, onImageError, busy, onUpload, onView,
 
 function HeaderCard({ profile, onChanged }) {
   const [busy, setBusy] = useState(false);
-  const [confirmDelete, setConfirmDelete] = useState(false);
   const [previewUrl, setPreviewUrl] = useState("");
   const galleryRef = useRef(null);
   const galleryInstanceRef = useRef(null);
@@ -155,22 +146,6 @@ function HeaderCard({ profile, onChanged }) {
   }
 };
 
-const handleDelete = async () => {
-  setBusy(true);
-  try {
-    await deleteAvatar();
-    clearAvatarFallback(profile);
-    setPreviewUrl("");
-    message.success("Rasm o'chirildi.");
-    setConfirmDelete(false);
-    await onChanged();
-  } catch (error) {
-    console.error("Rasmni o'chirishda xato:", error.response?.status, error.response?.data || error);
-    message.error(`Rasmni o'chirishda xatolik: ${getErrorMessage(error)}`, 8);
-  } finally {
-    setBusy(false);
-  }
-};
   const openAvatar = () => galleryInstanceRef.current?.openGallery(0);
 
   const role = getRole(profile);
@@ -185,7 +160,6 @@ const handleDelete = async () => {
         busy={busy}
         onUpload={handleFile}
         onView={openAvatar}
-        onDelete={() => setConfirmDelete(true)}
       />
       {avatarSrc && (
         <div ref={galleryRef} className="pf-lightgallery-source" aria-hidden="true">
@@ -201,27 +175,6 @@ const handleDelete = async () => {
         {busy && <p className="pf-upload-status">Rasm yuklanmoqda...</p>}
       </div>
 
-      {confirmDelete && (
-        <div className="modal-overlay" onMouseDown={() => setConfirmDelete(false)}>
-          <section
-            className="modal-content"
-            role="dialog"
-            aria-modal="true"
-            onMouseDown={(event) => event.stopPropagation()}
-          >
-            <h2 className="modal-title">Rasmni o'chirish</h2>
-            <p className="modal-text">Profil rasmingiz o'chiriladi. Davom etasizmi?</p>
-            <div className="modal-actions">
-              <button className="btn btn-ghost" onClick={() => setConfirmDelete(false)} disabled={busy}>
-                Yo'q
-              </button>
-              <button className="btn btn-primary" onClick={handleDelete} disabled={busy}>
-                {busy ? "O'chirilmoqda..." : "Ha, o'chirish"}
-              </button>
-            </div>
-          </section>
-        </div>
-      )}
     </section>
   );
 }

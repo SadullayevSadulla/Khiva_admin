@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
 import { UploadOutlined, SaveOutlined, ArrowLeftOutlined } from '@ant-design/icons';
-import { Trash2 } from 'lucide-react';
 import api from '../../api';
 import './add-employee.css';
 
@@ -80,29 +79,6 @@ export default function AddEmployee() {
       setImageUrl('');
     } finally {
       setImgUploading(false);
-    }
-  };
-
-  const handleRemoveImage = (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setImagePreview('');
-    setImageUrl('');
-  };
-
-  const handleImageDelete = async () => {
-    try {
-      setLoading(true);
-      await api.delete('/api/admin/upload', { data: { url: imageUrl } });
-
-      setImageUrl('');
-      setImagePreview('');
-      message.success("Rasm muvaffaqiyatli o'chirildi!");
-    } catch (err) {
-      console.error("Rasmni o'chirishda xatolik:", err);
-      message.error("Rasmni o'chirib bo'lmadi! Tarmoq yoki server xatosi.");
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -236,16 +212,6 @@ export default function AddEmployee() {
                   <span style={{ color: imgUploading ? 'var(--teal)' : (imageUrl ? 'var(--ok)' : 'var(--danger)'), fontWeight: 500, fontSize: '14px' }}>
                     {imgUploading ? 'Rasm serverga yuklanmoqda, kuting...' : (imageUrl ? 'Rasm serverga yuklandi!' : 'Yuklashda xato, rasmni qayta tanlang')}
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleImageDelete}
-                    className="delete-image-btn"
-                    disabled={imgUploading}
-                    style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer' }}
-                    title="Rasmni o'chirish"
-                  >
-                    <Trash2 style={{ color: 'var(--danger)', fontSize: '18px' }} />
-                  </button>
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
