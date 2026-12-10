@@ -233,6 +233,15 @@ export default function Users() {
       key: "createdAt",
       render: (_, u) => formatDate(u.createdAt),
     },
+    {
+      title: "Amallar",
+      key: "actions",
+      render: (_, user) => (
+        <button type="button" className="btn btn-ghost btn-sm" onClick={() => openDetail(user)}>
+          <Eye size={15} /> Tafsilot
+        </button>
+      ),
+    },
   ].filter(Boolean);
 
   const fields = detail

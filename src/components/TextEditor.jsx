@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from "react";
+import DOMPurify from "dompurify";
 import {
   Undo2, Redo2, Bold, Italic, Strikethrough, Underline, Eraser,
   AlignLeft, AlignCenter, AlignRight, AlignJustify,
@@ -35,15 +36,23 @@ export default function TextEditor({ value = "", onChange }) {
   const ref = useRef(null);
 
   useEffect(() => {
-    if (ref.current && ref.current.innerHTML !== value) {
-      ref.current.innerHTML = value || "";
+    const safeValue = DOMPurify.sanitize(value || "");
+    if (ref.current && ref.current.innerHTML !== safeValue) {
+      ref.current.innerHTML = safeValue;
     }
   }, [value]);
+
+  const updateContent = () => {
+    if (!ref.current) return;
+    const safeValue = DOMPurify.sanitize(ref.current.innerHTML);
+    if (ref.current.innerHTML !== safeValue) ref.current.innerHTML = safeValue;
+    onChange?.(safeValue);
+  };
 
   const run = (cmd, arg = null) => {
     ref.current?.focus();
     document.execCommand(cmd, false, arg);
-    onChange?.(ref.current.innerHTML);
+    updateContent();
   };
 
   return (
@@ -84,7 +93,7 @@ export default function TextEditor({ value = "", onChange }) {
         ref={ref}
         contentEditable
         suppressContentEditableWarning
-        onInput={() => onChange?.(ref.current.innerHTML)}
+        onInput={updateContent}
         className="rte-content"
       />
     </div>

@@ -116,7 +116,18 @@
   transition: transform 0.15s;
 }
 
+.tkt-switch input:checked + .tkt-switch-track {
+  background: var(--teal);
+}
 
+.tkt-switch input:checked + .tkt-switch-track::after {
+  transform: translateX(20px);
+}
+
+.tkt-switch input:focus-visible + .tkt-switch-track {
+  outline: 2px solid var(--teal);
+  outline-offset: 3px;
+}
 
 .tkt-switch-label { font-size: 14.5px; font-weight: 600; }
 

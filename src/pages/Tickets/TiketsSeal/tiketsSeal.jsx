@@ -3,6 +3,7 @@ import { message, Pagination } from "antd";
 import { CheckCircle2, Ban, X, Ticket } from "lucide-react";
 import {
   fetchOrders,
+  fetchOrder,
   updateOrderStatus,
   getErrorText,
   statusMeta,
@@ -43,6 +44,8 @@ const formatExtra = (value) => {
   if (/^\d{4}-\d{2}-\d{2}T/.test(String(value))) return formatDateTime(value);
   return String(value);
 };
+
+const norm = (value) => String(value || "").trim().toUpperCase();
 
 function StatusBadge({ status }) {
   const meta = statusMeta(status);
@@ -111,7 +114,7 @@ export default function TiketsSeal() {
   const [note, setNote] = useState("");
   const [selected, setSelected] = useState(null);
   const [detail, setDetail] = useState(null);
-  const [detailLoading] = useState(false);
+  const [detailLoading, setDetailLoading] = useState(false);
   const [pendingStatus, setPendingStatus] = useState(null);
   const [updating, setUpdating] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -140,6 +143,22 @@ export default function TiketsSeal() {
   useEffect(() => {
     loadOrders();
   }, []);
+
+  const openOrder = async (record) => {
+    setSelected(record);
+    setDetail(null);
+    setPendingStatus(null);
+    setDetailLoading(true);
+    try {
+      const data = await fetchOrder(record.id);
+      if (data) setDetail({ ...record, ...data });
+    } catch (err) {
+      console.error("Buyurtma tafsilotlarini yuklashda xato:", err.response?.status, err.response?.data || err);
+      message.error("Buyurtma tafsilotlarini yuklab bo'lmadi: " + getErrorText(err), 8);
+    } finally {
+      setDetailLoading(false);
+    }
+  };
 
   const closeOrder = () => {
     if (updating) return;
@@ -257,6 +276,9 @@ export default function TiketsSeal() {
                     <span>{validTo ? `Amal qilish muddati ${formatDateDot(validTo)}` : formatDateTime(getOrderDate(o))}</span>
                     <code title={String(o.id)}>ID: {String(o.id).slice(0, 8)}…</code>
                   </div>
+                  <button type="button" className="seal-open-details" onClick={() => openOrder(o)}>
+                    Buyurtma tafsiloti
+                  </button>
                 </div>
               </article>
             );

@@ -56,10 +56,6 @@ export default function Collaction() {
     }
   };
 
-  const handlePageChange = (page) => {
-    setSearchParams({ page: String(page) });
-  };
-
   if (loading) return <Loader />;
 
   if (error) return <p className="collection-error">{error}</p>;

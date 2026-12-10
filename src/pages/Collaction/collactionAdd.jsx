@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { UploadOutlined, SaveOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+import { Trash2 } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { message } from "antd";
@@ -123,7 +124,7 @@ export default function CollactionAdd() {
         message.error("Serverdan rasm manzili kelmadi!");
         setImgUrl("");
       }
-    } catch (err) {
+    } catch {
       message.error("Rasm yuklashda tarmoq xatosi yuz berdi!");
       setImgUrl("");
     } finally {
@@ -284,6 +285,22 @@ export default function CollactionAdd() {
                   <span style={{ color: imgUploading ? 'var(--teal)' : (imgUrl ? 'var(--ok)' : 'var(--danger)'), fontWeight: 500, fontSize: '14px' }}>
                     {imgUploading ? 'Rasm serverga yuklanmoqda...' : (imgUrl ? 'Rasm yuklangan (Almashtirish uchun bosing)' : 'Yuklashda xato, rasmni qayta tanlang')}
                   </span>
+                  <button
+                    type="button"
+                    className="delete-image-btn"
+                    aria-label="Tanlangan rasmni olib tashlash"
+                    title="Tanlangan rasmni olib tashlash"
+                    disabled={imgUploading}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setImgUrl("");
+                      setImagePreview("");
+                    }}
+                    style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--danger)', cursor: imgUploading ? 'not-allowed' : 'pointer' }}
+                  >
+                    <Trash2 size={18} />
+                  </button>
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

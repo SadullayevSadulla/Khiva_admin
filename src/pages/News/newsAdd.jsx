@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { UploadOutlined, SaveOutlined, ArrowLeftOutlined } from "@ant-design/icons";
+import { Trash2 } from "lucide-react";
 import { Controller, useForm } from "react-hook-form";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { message } from "antd";
@@ -60,7 +61,7 @@ export default function NewsAdd() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pageLoading, setPageLoading] = useState(isEdit && !passed);
 
-  const { register, handleSubmit, reset, getValues, setValue, control } = useForm({
+  const { register, handleSubmit, reset, getValues, control } = useForm({
     defaultValues: passed?.values || {
       title: { en: "", ru: "", uz: "" },
       content: { en: "", ru: "", uz: "" },
@@ -101,34 +102,6 @@ export default function NewsAdd() {
       loadNews();
     }
   }, [id, isEdit, reset]);
-
-  const copyToAllLanguages = () => {
-    const values = getValues();
-    let copied = 0;
-    let hasSource = false;
-
-    ["title", "content"].forEach((field) => {
-      const source = values[field]?.uz || "";
-      if (!source.replace(/<[^>]*>/g, "").trim()) return;
-      hasSource = true;
-
-      ["ru", "en"].forEach((l) => {
-        const target = (values[field]?.[l] || "").replace(/<[^>]*>/g, "").trim();
-        if (!target) {
-          setValue(`${field}.${l}`, source, { shouldDirty: true });
-          copied += 1;
-        }
-      });
-    });
-
-    if (!hasSource) {
-      message.warning("Avval UZ tilida sarlavha yoki maqola yozing!");
-    } else if (copied === 0) {
-      message.info("RU va EN maydonlari allaqachon to'ldirilgan.");
-    } else {
-      message.success("UZ matni RU va EN tillariga ko'chirildi. Endi ularni tarjima qilib tahrirlang.");
-    }
-  };
 
   const handleImageChange = async (e) => {
     const file = e.target.files && e.target.files[0];
@@ -298,6 +271,22 @@ export default function NewsAdd() {
                   <span style={{ color: imgUploading ? 'var(--teal)' : (imgUrl ? 'var(--ok)' : 'var(--danger)'), fontWeight: 500, fontSize: '14px' }}>
                     {imgUploading ? 'Rasm serverga yuklanmoqda...' : (imgUrl ? 'Rasm yuklangan (Almashtirish uchun bosing)' : 'Yuklashda xato, rasmni qayta tanlang')}
                   </span>
+                  <button
+                    type="button"
+                    className="delete-image-btn"
+                    aria-label="Tanlangan rasmni olib tashlash"
+                    title="Tanlangan rasmni olib tashlash"
+                    disabled={imgUploading}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setImgUrl("");
+                      setImagePreview("");
+                    }}
+                    style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--danger)', cursor: imgUploading ? 'not-allowed' : 'pointer' }}
+                  >
+                    <Trash2 size={18} />
+                  </button>
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

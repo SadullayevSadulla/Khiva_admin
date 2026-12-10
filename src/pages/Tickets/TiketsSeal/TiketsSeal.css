@@ -142,6 +142,22 @@
   white-space: nowrap;
 }
 
+.seal-open-details {
+  align-self: flex-end;
+  padding: 5px 0 0;
+  color: var(--teal);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.seal-open-details:hover {
+  text-decoration: underline;
+}
+
 @media (max-width: 480px) {
   .seal-ticket {
     --stub-w: 46px;

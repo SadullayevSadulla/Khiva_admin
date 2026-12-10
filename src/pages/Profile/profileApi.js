@@ -35,7 +35,7 @@ const AVATAR_KEY = /avatar|photo|image|picture|img|pic/i;
 const URL_KEYS = ['url', 'path', 'src', 'location', 'link', 'fileUrl', 'file_url'];
 
 const toUrl = (item) => {
-  if (typeof item === 'string') return item === 'string' ? '' : item;
+  if (typeof item === 'string') return item.trim();
   if (Array.isArray(item)) {
     for (const element of item) {
       const url = toUrl(element);

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { message } from 'antd';
 import { UploadOutlined, SaveOutlined, ArrowLeftOutlined } from '@ant-design/icons';
+import { Trash2 } from 'lucide-react';
 import api from '../../api';
 import './add-employee.css';
 
@@ -212,6 +213,22 @@ export default function AddEmployee() {
                   <span style={{ color: imgUploading ? 'var(--teal)' : (imageUrl ? 'var(--ok)' : 'var(--danger)'), fontWeight: 500, fontSize: '14px' }}>
                     {imgUploading ? 'Rasm serverga yuklanmoqda, kuting...' : (imageUrl ? 'Rasm serverga yuklandi!' : 'Yuklashda xato, rasmni qayta tanlang')}
                   </span>
+                  <button
+                    type="button"
+                    className="delete-image-btn"
+                    aria-label="Tanlangan rasmni olib tashlash"
+                    title="Tanlangan rasmni olib tashlash"
+                    disabled={imgUploading}
+                    onClick={(event) => {
+                      event.preventDefault();
+                      event.stopPropagation();
+                      setImageUrl('');
+                      setImagePreview('');
+                    }}
+                    style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--danger)', cursor: imgUploading ? 'not-allowed' : 'pointer' }}
+                  >
+                    <Trash2 size={18} />
+                  </button>
                 </div>
               ) : (
                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>

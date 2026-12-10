@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { message } from "antd";
-import { Camera, Eye } from "lucide-react";
+import { Camera, Eye, Trash2 } from "lucide-react";
 import lightGallery from "lightgallery";
 import lgZoom from "lightgallery/plugins/zoom";
 import lgThumbnail from "lightgallery/plugins/thumbnail";
@@ -30,7 +30,7 @@ import "./profile.css";
 
 const MAX_AVATAR_SIZE = 5 * 1024 * 1024;
 
-function Avatar({ profile, size = 88, src, onImageError, busy, onUpload, onView }) {
+function Avatar({ profile, size = 88, src, onImageError, busy, onUpload, onView, onRemove }) {
   const initial = getProfileName(profile).charAt(0).toUpperCase();
   const hasAvatar = Boolean(src);
 
@@ -45,9 +45,14 @@ function Avatar({ profile, size = 88, src, onImageError, busy, onUpload, onView 
       </div>
       <div className="pf-avatar-actions">
         {hasAvatar && (
-          <button type="button" className="pf-avatar-action" onClick={onView} aria-label="Rasmni ko'rish" title="Ko'rish">
-            <Eye size={18} />
-          </button>
+          <>
+            <button type="button" className="pf-avatar-action" onClick={onView} aria-label="Rasmni ko'rish" title="Ko'rish">
+              <Eye size={18} />
+            </button>
+            <button type="button" className="pf-avatar-action pf-avatar-delete" onClick={onRemove} disabled={busy} aria-label="Rasmni olib tashlash" title="Olib tashlash">
+              <Trash2 size={18} />
+            </button>
+          </>
         )}
         <label
           className="pf-avatar-action pf-avatar-upload"
@@ -72,9 +77,10 @@ function Avatar({ profile, size = 88, src, onImageError, busy, onUpload, onView 
 function HeaderCard({ profile, onChanged }) {
   const [busy, setBusy] = useState(false);
   const [previewUrl, setPreviewUrl] = useState("");
+  const [avatarRemoved, setAvatarRemoved] = useState(false);
   const galleryRef = useRef(null);
   const galleryInstanceRef = useRef(null);
-  const avatarUrl = previewUrl || getAvatarUrl(profile);
+  const avatarUrl = previewUrl || (avatarRemoved ? "" : getAvatarUrl(profile));
   const { src: avatarSrc, onError: onAvatarError } = useAuthImage(avatarUrl);
 
   useEffect(() => {
@@ -118,6 +124,7 @@ function HeaderCard({ profile, onChanged }) {
     const uploadedUrl = extractAvatarFromResponse(res);
     if (uploadedUrl) saveAvatarFallback(profile, uploadedUrl);
 
+    setAvatarRemoved(false);
     setPreviewUrl(URL.createObjectURL(file));
     const fresh = await onChanged();
     console.info("GET /api/profile (yuklashdan keyin):", fresh);
@@ -146,6 +153,11 @@ function HeaderCard({ profile, onChanged }) {
   }
 };
 
+  const removeAvatarPreview = () => {
+    setPreviewUrl("");
+    setAvatarRemoved(true);
+  };
+
   const openAvatar = () => galleryInstanceRef.current?.openGallery(0);
 
   const role = getRole(profile);
@@ -160,6 +172,7 @@ function HeaderCard({ profile, onChanged }) {
         busy={busy}
         onUpload={handleFile}
         onView={openAvatar}
+        onRemove={removeAvatarPreview}
       />
       {avatarSrc && (
         <div ref={galleryRef} className="pf-lightgallery-source" aria-hidden="true">

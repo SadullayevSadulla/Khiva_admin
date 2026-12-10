@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import {
   Newspaper,
   Megaphone,
@@ -32,7 +33,7 @@ function FeedItem({ item }) {
       <div className="feed-body">
         <h3 className="feed-title">{item.title?.uz || 'Nomsiz'}</h3>
         <div
-          dangerouslySetInnerHTML={{ __html: item.description?.uz || '' }}
+          dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(item.description?.uz || '') }}
           className="feed-text"
         />
       </div>
