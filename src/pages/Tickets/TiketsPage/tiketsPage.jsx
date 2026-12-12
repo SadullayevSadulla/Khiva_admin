@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { message } from "antd";
-import { Plus, SquarePen, Trash2, Users, Clock, CalendarDays, ShieldAlert, CircleCheck } from "lucide-react";
+import { Plus, SquarePen, Trash2, Users, Clock, CalendarDays, ShieldAlert, CircleCheck, Check, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import Loader from "../../../components/Loader/loader";
 import {
@@ -29,6 +29,12 @@ function InfoItem({ icon: Icon, label, value }) {
   );
 }
 
+const FILTERS = [
+  { value: "all", label: "Barchasi" },
+  { value: "active", label: "Faol" },
+  { value: "inactive", label: "Nofaol" },
+];
+
 export default function TiketsPage() {
   const navigate = useNavigate();
 
@@ -37,6 +43,7 @@ export default function TiketsPage() {
   const [note, setNote] = useState("");
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const [filter, setFilter] = useState("all");
 
   const loadTickets = async () => {
     setLoading(true);
@@ -79,6 +86,11 @@ export default function TiketsPage() {
 
   if (loading) return <Loader />;
 
+  const activeCount = tickets.filter((t) => t.isActive).length;
+  const counts = { all: tickets.length, active: activeCount, inactive: tickets.length - activeCount };
+  const visibleTickets =
+    filter === "all" ? tickets : tickets.filter((t) => Boolean(t.isActive) === (filter === "active"));
+
   return (
     <div>
       <div className="page-bar">
@@ -91,6 +103,23 @@ export default function TiketsPage() {
 
       {note && <p className="tkt-note">{note}</p>}
 
+      {tickets.length > 0 && (
+        <div className="tkt-filter" role="group" aria-label="Tarif holati bo'yicha filter">
+          {FILTERS.map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              className={`tkt-filter-btn ${filter === f.value ? "is-selected" : ""}`}
+              aria-pressed={filter === f.value}
+              onClick={() => setFilter(f.value)}
+            >
+              {f.label}
+              <span>{counts[f.value]}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {tickets.length === 0 ? (
         <div className="tkt-empty panel">
           <img src="/logo.png" alt="" />
@@ -99,9 +128,13 @@ export default function TiketsPage() {
             <Plus size={18} /> Birinchi tarifni qo'shing
           </button>
         </div>
+      ) : visibleTickets.length === 0 ? (
+        <div className="tkt-empty panel">
+          <p>{filter === "active" ? "Faol" : "Nofaol"} tariflar yo'q</p>
+        </div>
       ) : (
         <div className="tkt-grid">
-          {tickets.map((t) => {
+          {visibleTickets.map((t) => {
             const services = Array.isArray(t.includedServices) ? t.includedServices : [];
             const from = formatDateDot(t.validFrom);
             const to = formatDateDot(t.validTo);
@@ -110,9 +143,15 @@ export default function TiketsPage() {
                 <div className="tkt-card-top">
                   <span className="tkt-card-cat">{categoryLabel(t.category)}</span>
                   {t.isActive ? (
-                    <span className="tkt-badge tkt-badge--ok">Faol</span>
+                    <span className="tkt-badge tkt-badge--ok tkt-state">
+                      <Check size={14} strokeWidth={3} aria-hidden="true" />
+                      Faol
+                    </span>
                   ) : (
-                    <span className="tkt-badge">Nofaol</span>
+                    <span className="tkt-badge tkt-state tkt-state--off">
+                      <X size={14} strokeWidth={3} aria-hidden="true" />
+                      Nofaol
+                    </span>
                   )}
                 </div>
 

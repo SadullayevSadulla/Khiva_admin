@@ -223,3 +223,52 @@
     grid-template-columns: 1fr;
   }
 }
+
+.tkt-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.tkt-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.tkt-filter-btn span {
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+.tkt-filter-btn:hover {
+  border-color: var(--teal);
+}
+
+.tkt-filter-btn.is-selected {
+  color: #fff; 
+  background: var(--teal);
+  border-color: var(--teal);
+}
+
+.tkt-card .tkt-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.tkt-card .tkt-state--off {
+  color: #e5484d;
+    border: 1px solid rgba(229, 72, 77, 0.35);
+    border-radius: 100px;
+}
